@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Details - Partner Plus</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+  *{box-sizing:border-box;font-family:Roboto,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;padding:0}
+  body{background:linear-gradient(90deg,#00c6ff,#0072ff);min-height:100vh;color:#fff;padding:22px}
+  .card{background:rgba(255,255,255,0.12);padding:20px;border-radius:12px;max-width:900px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  h1{color:#0072ff;margin-bottom:8px}
+  p{margin-bottom:14px}
+  .meta{color:#cce6ff;margin-bottom:18px}
+  .apply-btn{padding:12px 18px;border-radius:10px;background:linear-gradient(90deg,#ff512f,#dd2476);color:#fff;border:none;cursor:pointer;font-weight:700}
+  form{margin-top:18px;background:rgba(255,255,255,0.04);padding:12px;border-radius:10px}
+  label{display:block;font-size:14px;margin-top:10px;color:#eaf6ff}
+  input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);background:transparent;color:#fff;margin-top:6px}
+  input::placeholder,textarea::placeholder{color:#dbefff}
+  .row{display:flex;gap:12px}
+  .row > *{flex:1}
+  .small{font-size:13px;color:#dbefff;margin-top:8px}
+  .actions{display:flex;gap:10px;margin-top:12px}
+  .link{color:#0072ff;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+  <div class="card" id="projectCard">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <h1 id="projTitle">Project Title</h1>
+        <div class="meta" id="projLocation">Location</div>
+      </div>
+      <div>
+        <button class="apply-btn" id="openApply">Apply</button>
+      </div>
+    </div>
+
+    <p id="projDesc">Project description will appear here.</p>
+
+    <div id="applySection" style="display:none">
+      <form id="applyForm">
+        <label>Name
+          <input type="text" name="name" placeholder="Your full name" required>
+        </label>
+        <div class="row">
+          <label>Email
+            <input type="email" name="email" placeholder="you@example.com" required>
+          </label>
+          <label>Phone
+            <input type="tel" name="phone" placeholder="+91 98765 43210">
+          </label>
+        </div>
+        <label>Why do you want to join?
+          <textarea name="message" rows="4" placeholder="A short note..."></textarea>
+        </label>
+        <div class="actions">
+          <button type="submit" class="apply-btn">Submit Application</button>
+          <button type="button" class="link" id="cancelApply">Cancel</button>
+        </div>
+        <div class="small">Applications are sent to the project coordinator. We will contact you after review.</div>
+      </form>
+    </div>
+
+    <div style="margin-top:18px">
+      <a class="link" href="projects.html">&larr; Back to Projects</a>
+      <span style="margin-left:12px;color:#dbefff;font-size:13px">| Project ID: <span id="projId">-</span></span>
+    </div>
+  </div>
+
+<script>
+  // Sample dataset mirrored from projects page (in a real app this would come from server)
+  const projects = {
+    '1': { title:'Clean Beach Initiative', location:'Goa, India', desc:'Join regular beach cleanups, learn waste segregation and support community awareness programs.' },
+    '2': { title:'Urban Garden Project', location:'Mumbai, India', desc:'Help convert vacant lots into community gardens, teach urban farming and maintain green spaces.' },
+    '3': { title:'Education For All', location:'Delhi, India', desc:'Support after-school tutoring, distribute learning supplies and mentor children.' }
+  };
+
+  function getParam(name){
+    const url = new URL(window.location.href);
+    return url.searchParams.get(name);
+  }
+
+  const id = getParam('id') || '';
+  const titleParam = getParam('title');
+
+  const data = projects[id] || null;
+
+  const titleEl = document.getElementById('projTitle');
+  const locEl = document.getElementById('projLocation');
+  const descEl = document.getElementById('projDesc');
+  const idEl = document.getElementById('projId');
+
+  if (data){
+    titleEl.textContent = data.title;
+    locEl.textContent = data.location;
+    descEl.textContent = data.desc;
+    idEl.textContent = id;
+  } else if (titleParam){
+    // fallback when only title passed
+    titleEl.textContent = decodeURIComponent(titleParam);
+    locEl.textContent = '';
+    descEl.textContent = 'Details coming soon.';
+    idEl.textContent = id || '-';
+  } else {
+    titleEl.textContent = 'Project not found';
+    descEl.textContent = 'No information available for this project.';
+    idEl.textContent = '-';
+  }
+
+  // Apply form actions
+  const openBtn = document.getElementById('openApply');
+  const applySection = document.getElementById('applySection');
+  const cancel = document.getElementById('cancelApply');
+  const form = document.getElementById('applyForm');
+
+  openBtn.addEventListener('click', () => { applySection.style.display = 'block'; openBtn.style.display='none'; window.scrollTo({top:document.body.scrollHeight, behavior:'smooth'}); });
+  cancel.addEventListener('click', () => { applySection.style.display = 'none'; openBtn.style.display='inline-block'; });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const payload = Object.fromEntries(fd.entries());
+    // For demo: log and show confirmation. Replace with fetch() to backend when available.
+    console.log('Application:', { projectId: id, ...payload });
+    alert('Application submitted. Thank you!');
+    form.reset();
+    applySection.style.display = 'none';
+    openBtn.style.display = 'inline-block';
+  });
+</script>
+</body>
+</html>
